@@ -234,9 +234,9 @@ Make sure you have installed:
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/CodeByDeepak01/REPOSITORY-NAME.git
+git clone https://github.com/CodeByDeepak01/linkedin-automation.git
 
-cd REPOSITORY-NAME
+cd linkedin-automation
 ```
 
 Replace `REPOSITORY-NAME` with your actual GitHub repository name.
