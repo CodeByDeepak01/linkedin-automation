@@ -1,8 +1,6 @@
 # LinkedIn Automation Platform
 
-A Java Spring Boot-based job post and recruiter management platform designed to streamline job opportunity filtering, recruiter information extraction, and email outreach preparation.
-
-The platform provides secure authentication, role-based access control, REST APIs, scheduled job processing, email draft management, and activity tracking through a React dashboard.
+A Java Spring Boot-based backend application designed to streamline job opportunity filtering, recruiter information extraction, and email outreach preparation through secure REST APIs and scheduled processing.
 
 ## Overview
 
@@ -16,28 +14,28 @@ Finding relevant job opportunities and contacting recruiters involves repetitive
 - Spring Security integration
 - Role-based access control (USER and ADMIN)
 - Password encryption using BCrypt
-- Protected API endpoints
+- Protected REST API endpoints
 
 ### Job Post Management
-- Create and manage job posts
-- Filter relevant job opportunities using keywords
-- Identify qualified posts based on location and posting date
-- Track post processing status
+- Create, retrieve and manage job posts
+- Keyword-based job filtering
+- Qualification based on location and posting date
+- Processing status management
 - PostgreSQL database integration
 
 ### Recruiter Management
-- Extract recruiter names and company details from available post content
+- Extract recruiter names and company details from post content
 - Extract email addresses using regular expressions
-- Prevent duplicate recruiter records using email matching
+- Prevent duplicate recruiter records
 - Manage recruiter information
 
 ### Email Management
 - Generate email drafts for recruiters
-- Create drafts using reusable email templates
-- Review and approve email drafts
-- Send approved emails through SMTP integration
-- Maintain email history and sending status
-- Test mode for safer email workflow development
+- Reusable email templates
+- Draft approval workflow
+- SMTP integration
+- Email history and status tracking
+- Test mode for safer email development
 
 ### Scheduled Processing
 - Spring Boot scheduling support
@@ -45,28 +43,30 @@ Finding relevant job opportunities and contacting recruiters involves repetitive
 - Planned six-hour processing interval
 - Automated processing of saved, qualified job posts
 
-### Dashboard
-- React-based frontend
-- Login and registration pages
-- Protected dashboard
-- Job post, recruiter, email draft, email history and template views
-- Refresh and logout functionality
+### Database & Performance
+- PostgreSQL integration
+- Spring Data JPA and Hibernate
+- Database indexing
+- Pagination and filtering
+- Centralized exception handling
+- Request validation and DTO-based API responses
 
 ## Technology Stack
 
 | Category | Technologies |
 |---|---|
-| Backend | Java, Spring Boot |
+| Language | Java |
+| Backend Framework | Spring Boot |
 | Security | Spring Security, JWT, BCrypt |
 | Database | PostgreSQL |
 | ORM | Spring Data JPA, Hibernate |
-| Frontend | React.js, JavaScript, CSS |
+| API Architecture | REST APIs |
+| Email Integration | JavaMailSender, SMTP |
 | Build Tool | Maven |
 | API Testing | Postman, Swagger UI |
 | Version Control | Git, GitHub |
-| Email | JavaMailSender, SMTP |
 
-## Project Architecture
+## Backend Architecture
 
 ```text
 linkedin-automation/
@@ -86,14 +86,6 @@ linkedin-automation/
 │       │
 │       └── resources/
 │           └── application.properties
-│
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── services/
-│   │   └── App.jsx
-│   └── package.json
 │
 ├── pom.xml
 └── README.md
@@ -129,18 +121,15 @@ Email Sending
 Email History & Tracking
 ```
 
-**Note:** Job post collection from LinkedIn is not currently implemented. The platform processes posts supplied through its existing APIs or other authorized data sources.
+**Note:** Job post collection from LinkedIn is not currently implemented. The application processes posts supplied through its APIs or other authorized data sources.
 
 ## Getting Started
 
 ### Prerequisites
 
-Install the following:
-
 - Java 17 or compatible configured project JDK
 - Maven
 - PostgreSQL
-- Node.js and npm
 - Git
 
 ### 1. Clone the Repository
@@ -161,7 +150,7 @@ CREATE DATABASE linkedin_automation;
 
 ### 3. Configure Environment Variables
 
-Configure your environment variables before starting the backend.
+Configure these environment variables before starting the application:
 
 ```properties
 POSTGRES_DB_USERNAME=your_database_username
@@ -171,9 +160,9 @@ MAIL_USERNAME=your_email_address
 MAIL_PASSWORD=your_email_app_password
 ```
 
-Keep credentials and secrets out of GitHub. Use a local environment configuration and never commit real passwords, tokens, or application secrets.
+Never commit real credentials, passwords, tokens or application secrets to GitHub.
 
-### 4. Run the Backend
+### 4. Run the Application
 
 ```bash
 mvn spring-boot:run
@@ -185,27 +174,9 @@ Backend default address:
 http://localhost:8080
 ```
 
-### 5. Run the Frontend
+### 5. API Documentation
 
-Open another terminal:
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Frontend default address:
-
-```text
-http://localhost:5173
-```
-
-## API Documentation
-
-The backend provides REST APIs for authentication, job posts, recruiters, email drafts, email templates, and email history.
-
-If Swagger UI is configured, access it at:
+If Swagger UI is configured, access:
 
 ```text
 http://localhost:8080/swagger-ui/index.html
@@ -216,8 +187,8 @@ http://localhost:8080/swagger-ui/index.html
 - JWT-based authentication
 - BCrypt password hashing
 - Role-based authorization
-- Protected backend endpoints
-- Environment-based configuration for sensitive credentials
+- Protected REST API endpoints
+- Environment-based sensitive configuration
 - Email approval workflow
 
 ## Current Development Status
@@ -232,7 +203,6 @@ http://localhost:8080/swagger-ui/index.html
 | SMTP Integration & Test Mode | Implemented |
 | Email History & Pagination | Implemented |
 | Database Indexing | Implemented |
-| React Dashboard | Initial implementation |
 | Six-hour Scheduled Processing | In development |
 | End-to-End Automation | In development |
 | Authorized External Job Data Integration | Planned |
@@ -243,7 +213,6 @@ http://localhost:8080/swagger-ui/index.html
 - Complete end-to-end scheduled automation
 - Advanced job matching and filtering
 - Automated email draft generation
-- Improved dashboard analytics
 - Execution logs and automation monitoring
 - Improved error handling and retry mechanisms
 
@@ -265,4 +234,4 @@ IMS Engineering College, Ghaziabad
 
 ---
 
-*Built with Java, Spring Boot, PostgreSQL and React.*
+*Built with Java, Spring Boot and PostgreSQL.*
