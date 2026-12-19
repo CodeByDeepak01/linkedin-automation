@@ -3,9 +3,11 @@ package com.deepcode.linkedinautomation.service;
 
 import com.deepcode.linkedinautomation.entity.EmailDraft;
 import com.deepcode.linkedinautomation.entity.EmailHistory;
+import com.deepcode.linkedinautomation.entity.EmailTemplate;
 import com.deepcode.linkedinautomation.entity.Recruiter;
 import com.deepcode.linkedinautomation.repository.EmailDraftRepository;
 import com.deepcode.linkedinautomation.repository.EmailHistoryRepository;
+import com.deepcode.linkedinautomation.repository.EmailTemplateRepository;
 import com.deepcode.linkedinautomation.repository.RecruiterRepository;
 
 import org.springframework.stereotype.Service;
@@ -22,17 +24,20 @@ public class EmailDraftService {
     private final EmailDraftRepository emailDraftRepository;
     private final EmailService emailService;
     private final EmailHistoryRepository emailHistoryRepository;
+    private final EmailTemplateRepository templateRepository;
 
     public EmailDraftService(
             RecruiterRepository recruiterRepository,
             EmailDraftRepository emailDraftRepository,
             EmailService emailService,
-            EmailHistoryRepository emailHistoryRepository) {
+            EmailHistoryRepository emailHistoryRepository,
+            EmailTemplateRepository templateRepository) {
 
         this.recruiterRepository = recruiterRepository;
         this.emailDraftRepository = emailDraftRepository;
         this.emailService = emailService;
         this.emailHistoryRepository = emailHistoryRepository;
+        this.templateRepository = templateRepository;
     }
 
     public EmailDraft createDraft(Long recruiterId) {
@@ -72,6 +77,56 @@ public class EmailDraftService {
         return emailDraftRepository.save(draft);
     }
 
+    public EmailDraft createDraft(Long recruiterId, Long templateId) {
+
+        Recruiter recruiter = recruiterRepository.findById(recruiterId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Recruiter not found"
+                ));
+
+        EmailTemplate template = templateRepository.findById(templateId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Email template not found"
+                ));
+
+        if (!template.isActive()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Email template is inactive"
+            );
+        }
+
+        String subject = template.getSubject()
+                .replace("{{recruiterName}}",
+                        recruiter.getRecruiterName() == null
+                                ? "" : recruiter.getRecruiterName())
+                .replace("{{companyName}}",
+                        recruiter.getCompanyName() == null
+                                ? "" : recruiter.getCompanyName())
+                .replace("{{recipientEmail}}", recruiter.getEmail());
+
+        String body = template.getBody()
+                .replace("{{recruiterName}}",
+                        recruiter.getRecruiterName() == null
+                                ? "" : recruiter.getRecruiterName())
+                .replace("{{companyName}}",
+                        recruiter.getCompanyName() == null
+                                ? "" : recruiter.getCompanyName())
+                .replace("{{recipientEmail}}", recruiter.getEmail());
+
+        EmailDraft draft = EmailDraft.builder()
+                .recipientEmail(recruiter.getEmail())
+                .subject(subject)
+                .body(body)
+                .status("PENDING")
+                .createdAt(LocalDateTime.now())
+                .build();
+
+        return emailDraftRepository.save(draft);
+    }
+
 
     public EmailDraft approveDraft(Long draftId) {
 
@@ -98,56 +153,76 @@ public class EmailDraftService {
 
     public EmailDraft sendApprovedDraft(Long draftId) {
 
+        int updated = emailDraftRepository.claimApprovedDraft(draftId);
+
+        if (updated == 0) {
+            boolean exists = emailDraftRepository.existsById(draftId);
+
+            if (!exists) {
+                throw new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Email draft not found"
+                );
+            }
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Draft is not available for sending"
+            );
+        }
+
         EmailDraft draft = emailDraftRepository.findById(draftId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Email draft not found"
                 ));
 
-        if (!"APPROVED".equals(draft.getStatus())) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Only approved drafts can be sent"
-            );
-        }
-
         String status;
         String errorMessage = null;
 
         try {
-
             boolean testMode = emailService.sendDraft(draft);
 
             status = testMode ? "TEST_SENT" : "SENT";
-
-            draft.setStatus(status);
-
-            emailDraftRepository.save(draft);
 
         } catch (Exception e) {
 
             status = "FAILED";
             errorMessage = e.getMessage();
 
+            draft.setStatus(status);
+            emailDraftRepository.save(draft);
+
+            EmailHistory history = EmailHistory.builder()
+                    .draftId(draft.getId())
+                    .recipientEmail(draft.getRecipientEmail())
+                    .subject(draft.getSubject())
+                    .status(status)
+                    .errorMessage(errorMessage)
+                    .attemptedAt(LocalDateTime.now())
+                    .build();
+
+            emailHistoryRepository.save(history);
+
+            throw new ResponseStatusException(
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Email sending failed. Check email history."
+            );
         }
+
+        draft.setStatus(status);
+        emailDraftRepository.save(draft);
 
         EmailHistory history = EmailHistory.builder()
                 .draftId(draft.getId())
                 .recipientEmail(draft.getRecipientEmail())
                 .subject(draft.getSubject())
                 .status(status)
-                .errorMessage(errorMessage)
+                .errorMessage(null)
                 .attemptedAt(LocalDateTime.now())
                 .build();
 
         emailHistoryRepository.save(history);
-
-        if ("FAILED".equals(status)) {
-            throw new ResponseStatusException(
-                    HttpStatus.INTERNAL_SERVER_ERROR,
-                    "Email sending failed. Check email history."
-            );
-        }
 
         return draft;
     }

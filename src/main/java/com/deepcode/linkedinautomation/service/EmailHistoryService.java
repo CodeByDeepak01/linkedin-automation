@@ -4,6 +4,7 @@ package com.deepcode.linkedinautomation.service;
 import com.deepcode.linkedinautomation.entity.EmailHistory;
 import com.deepcode.linkedinautomation.repository.EmailHistoryRepository;
 
+import com.deepcode.linkedinautomation.util.PaginationUtil;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -60,49 +61,9 @@ public class EmailHistoryService {
             String sortBy,
             String direction) {
 
-        if (page < 0) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Page number cannot be negative"
-            );
-        }
-
-        if (size < 1 || size > 100) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Page size must be between 1 and 100"
-            );
-        }
-
-        List<String> allowedFields = List.of(
-                "id",
-                "draftId",
-                "recipientEmail",
-                "subject",
-                "status",
-                "attemptedAt"
+        Pageable pageable = PaginationUtil.createPageable(
+                page, size, sortBy, direction
         );
-
-        if (!allowedFields.contains(sortBy)) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Invalid sorting field"
-            );
-        }
-
-        if (!direction.equalsIgnoreCase("asc")
-                && !direction.equalsIgnoreCase("desc")) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Direction must be asc or desc"
-            );
-        }
-
-        Sort sort = direction.equalsIgnoreCase("asc")
-                ? Sort.by(sortBy).ascending()
-                : Sort.by(sortBy).descending();
-
-        Pageable pageable = PageRequest.of(page, size, sort);
 
         return emailHistoryRepository.findAll(pageable);
     }

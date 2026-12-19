@@ -1,6 +1,7 @@
 
 package com.deepcode.linkedinautomation.controller;
 
+import com.deepcode.linkedinautomation.dto.ApiResponse;
 import com.deepcode.linkedinautomation.service.EmailService;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,7 +16,13 @@ public class EmailController {
     }
 
     @PostMapping("/test")
-    public String sendTestEmail() {
-        return emailService.sendTestEmail();
+    public ApiResponse<String> sendTestEmail() {
+
+        String result = emailService.sendTestEmail();
+
+        return ApiResponse.success(
+                "Test email operation completed",
+                result
+        );
     }
 }

@@ -11,6 +11,8 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -48,11 +50,11 @@ public class RecruiterService {
             );
         }
 
-        if (recruiterRepository.existsByEmail(email)) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Recruiter email already exists"
-            );
+        Optional<Recruiter> existingRecruiter =
+                recruiterRepository.findByEmailIgnoreCase(email);
+
+        if (existingRecruiter.isPresent()) {
+            return existingRecruiter.get();
         }
 
         Recruiter recruiter = Recruiter.builder()
@@ -89,5 +91,9 @@ public class RecruiterService {
         return matcher.find()
                 ? matcher.group().toLowerCase()
                 : null;
+    }
+
+    public List<Recruiter> getAllRecruiters() {
+        return recruiterRepository.findAll();
     }
 }

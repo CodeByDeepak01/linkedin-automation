@@ -1,9 +1,11 @@
 
 package com.deepcode.linkedinautomation.controller;
 
+import com.deepcode.linkedinautomation.dto.ApiResponse;
 import com.deepcode.linkedinautomation.entity.EmailHistory;
 import com.deepcode.linkedinautomation.service.EmailHistoryService;
 
+import com.deepcode.linkedinautomation.util.PaginationUtil;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -25,8 +27,14 @@ public class EmailHistoryController {
     }
 
     @GetMapping
-    public List<EmailHistory> getAllHistory() {
-        return emailHistoryService.getAllHistory();
+    public ApiResponse<List<EmailHistory>> getAllHistory() {
+
+        List<EmailHistory> history = emailHistoryService.getAllHistory();
+
+        return ApiResponse.success(
+                "Email history fetched successfully",
+                history
+        );
     }
 
     @GetMapping("/status")
@@ -58,6 +66,10 @@ public class EmailHistoryController {
             @RequestParam(defaultValue = "attemptedAt") String sortBy,
             @RequestParam(defaultValue = "desc") String direction) {
 
+        Pageable pageable = PaginationUtil.createPageable(
+                page, size, sortBy, direction
+        );
+
         return emailHistoryService.getPaginatedHistory(
                 page, size, sortBy, direction
         );
@@ -67,10 +79,12 @@ public class EmailHistoryController {
     public Page<EmailHistory> getStatusPaged(
             @RequestParam String status,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "attemptedAt") String sortBy,
+            @RequestParam(defaultValue = "desc") String direction) {
 
-        Pageable pageable = PageRequest.of(
-                page, size, Sort.by("attemptedAt").descending()
+        Pageable pageable = PaginationUtil.createPageable(
+                page, size, sortBy, direction
         );
 
         return emailHistoryService.getHistoryByStatusPaged(
@@ -82,10 +96,12 @@ public class EmailHistoryController {
     public Page<EmailHistory> getRecipientPaged(
             @RequestParam String email,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "attemptedAt") String sortBy,
+            @RequestParam(defaultValue = "desc") String direction) {
 
-        Pageable pageable = PageRequest.of(
-                page, size, Sort.by("attemptedAt").descending()
+        Pageable pageable = PaginationUtil.createPageable(
+                page, size, sortBy, direction
         );
 
         return emailHistoryService.getHistoryByRecipientPaged(
@@ -98,10 +114,12 @@ public class EmailHistoryController {
             @RequestParam LocalDateTime start,
             @RequestParam LocalDateTime end,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "attemptedAt") String sortBy,
+            @RequestParam(defaultValue = "desc") String direction) {
 
-        Pageable pageable = PageRequest.of(
-                page, size, Sort.by("attemptedAt").descending()
+        Pageable pageable = PaginationUtil.createPageable(
+                page, size, sortBy, direction
         );
 
         return emailHistoryService.getHistoryByDateRangePaged(

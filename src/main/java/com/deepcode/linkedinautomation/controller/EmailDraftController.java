@@ -1,6 +1,7 @@
 
 package com.deepcode.linkedinautomation.controller;
 
+import com.deepcode.linkedinautomation.dto.ApiResponse;
 import com.deepcode.linkedinautomation.entity.EmailDraft;
 import com.deepcode.linkedinautomation.service.EmailDraftService;
 
@@ -21,8 +22,15 @@ public class EmailDraftController {
     }
 
     @PostMapping("/create/{recruiterId}")
-    public EmailDraft createDraft(@PathVariable Long recruiterId) {
-        return emailDraftService.createDraft(recruiterId);
+    public ApiResponse<EmailDraft> createDraft(
+            @PathVariable Long recruiterId) {
+
+        EmailDraft draft = emailDraftService.createDraft(recruiterId);
+
+        return ApiResponse.success(
+                "Email draft created successfully",
+                draft
+        );
     }
 
     @GetMapping
@@ -45,17 +53,37 @@ public class EmailDraftController {
     }
 
     @PutMapping("/approve/{draftId}")
-    public EmailDraft approveDraft(@PathVariable Long draftId) {
+    public ApiResponse<EmailDraft> approveDraft(
+            @PathVariable Long draftId) {
 
-        return emailDraftService.approveDraft(draftId);
+        EmailDraft draft = emailDraftService.approveDraft(draftId);
+
+        return ApiResponse.success(
+                "Email draft approved successfully",
+                draft
+        );
     }
-
 
     @PostMapping("/send/{draftId}")
-    public EmailDraft sendApprovedDraft(@PathVariable Long draftId) {
+    public ApiResponse<EmailDraft> sendDraft(
+            @PathVariable Long draftId) {
 
-        return emailDraftService.sendApprovedDraft(draftId);
+        EmailDraft draft = emailDraftService.sendApprovedDraft(draftId);
+
+        return ApiResponse.success(
+                "Email draft processed successfully",
+                draft
+        );
     }
 
+    @PostMapping("/create/{recruiterId}/template/{templateId}")
+    public ApiResponse<EmailDraft> createDraftFromTemplate(
+            @PathVariable Long recruiterId,
+            @PathVariable Long templateId) {
 
+        return ApiResponse.success(
+                "Email draft created from template",
+                emailDraftService.createDraft(recruiterId, templateId)
+        );
+    }
 }

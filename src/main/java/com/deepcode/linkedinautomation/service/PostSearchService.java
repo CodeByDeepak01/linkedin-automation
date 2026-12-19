@@ -94,9 +94,14 @@ public class PostSearchService {
     }
 
 
-
-
     public LinkedInPost savePost(LinkedInPost post) {
+
+        if (post.getProcessingStatus() == null) {
+            post.setProcessingStatus("PENDING");
+        }
+
+        post.setProcessingUpdatedAt(LocalDateTime.now());
+
         return postRepository.save(post);
     }
 
